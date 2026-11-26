@@ -1,7 +1,7 @@
 // Tela 2: registrar o relato em três passos, sem expor quem denuncia.
 // Nada é gravado até o passo 3. O rascunho fica só na memória da página.
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useBlocker, useNavigate } from 'react-router-dom';
 import FaixaEmergencia from '../components/FaixaEmergencia';
 import { IconeAlerta, IconeCategoria, IconeCheck, IconeSeta } from '../components/Icones';
 import Passos from '../components/Passos';
@@ -81,6 +81,14 @@ export default function NovaDenuncia() {
 
   // Fechar a aba com um relato não enviado pede confirmação
   useAvisoAoSair(temConteudo && !enviando);
+
+  // O mesmo vale para o logotipo, o menu e o "voltar" do navegador
+  const bloqueio = useBlocker(temConteudo && !enviando);
+  useEffect(() => {
+    if (bloqueio.state !== 'blocked') return;
+    if (window.confirm('Sair desta página? O que você escreveu será apagado.')) bloqueio.proceed();
+    else bloqueio.reset();
+  }, [bloqueio]);
 
   function atualizar(evento) {
     const { name, value, type, checked } = evento.target;

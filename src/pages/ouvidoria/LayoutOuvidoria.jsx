@@ -1,7 +1,7 @@
 // Área protegida da ouvidoria. Só ouvidores entram (as regras também barram).
 // Escuta a coleção inteira em tempo real e repassa às páginas filhas.
 import { useEffect, useRef, useState } from 'react';
-import { Link, Navigate, NavLink, Outlet } from 'react-router-dom';
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import { signOut } from 'firebase/auth';
 import Marca from '../../components/Marca';
 import { auth } from '../../firebaseAuth';
@@ -23,6 +23,16 @@ function AreaOuvidoria({ ouvidor }) {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
   const assinatura = useRef(null);
+  // Filtro e busca ficam aqui para sobreviver à ida e volta de uma denúncia
+  const [filtro, setFiltro] = useState('abertas');
+  const [busca, setBusca] = useState('');
+  const { key } = useLocation();
+  const tipoNavegacao = useNavigationType();
+
+  // Página nova abre no topo; o "voltar" do navegador mantém a posição
+  useEffect(() => {
+    if (tipoNavegacao !== 'POP') window.scrollTo(0, 0);
+  }, [key, tipoNavegacao]);
 
   useEffect(
     () =>
@@ -107,7 +117,7 @@ function AreaOuvidoria({ ouvidor }) {
             {erro}
           </p>
         )}
-        <Outlet context={{ denuncias, carregando, ouvidor }} />
+        <Outlet context={{ denuncias, carregando, ouvidor, filtro, setFiltro, busca, setBusca }} />
       </main>
     </>
   );

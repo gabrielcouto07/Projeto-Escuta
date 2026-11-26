@@ -1,9 +1,11 @@
 // Botão de saída rápida, comum em sites de apoio a vítimas: troca a página
 // por outra neutra na hora. Atalho: apertar Esc duas vezes seguidas.
 import { useEffect } from 'react';
+import { liberarSaida } from '../hooks/useAvisoAoSair';
 import { IconeSair } from './Icones';
 
 function sair() {
+  liberarSaida();
   // replace() troca a entrada atual do histórico: o "voltar" não traz a Escuta de volta
   window.location.replace('https://www.google.com/search?q=previs%C3%A3o+do+tempo');
 }

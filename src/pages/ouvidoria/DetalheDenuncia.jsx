@@ -26,12 +26,12 @@ const AJUDA_OBSERVACAO = {
   recebida: 'Observação (opcional). O denunciante verá este texto.',
 };
 
-function FormStatus({ denuncia }) {
+function FormStatus({ denuncia, aoSalvar }) {
   const [status, setStatus] = useState(denuncia.status === 'recebida' ? 'em_analise' : denuncia.status);
   const [setor, setSetor] = useState(denuncia.setor || '');
   const [observacao, setObservacao] = useState('');
   const [salvando, setSalvando] = useState(false);
-  const [mensagem, setMensagem] = useState(null);
+  const [erro, setErro] = useState('');
 
   const final = STATUS_FINAIS.includes(status);
   const obsCurta = observacao.trim().length < LIMITES.observacaoMin;
@@ -46,14 +46,14 @@ function FormStatus({ denuncia }) {
       return;
     }
     setSalvando(true);
-    setMensagem(null);
+    setErro('');
+    aoSalvar('');
     try {
       await mudarStatus(denuncia, status, observacao, setor);
-      setObservacao('');
-      setMensagem({ tipo: 'sucesso', texto: 'Status atualizado.' });
+      // O formulário é recriado quando o status muda: o aviso fica na página
+      aoSalvar(`Status atualizado para "${STATUS[status]}". O denunciante já vê a mudança.`);
     } catch {
-      setMensagem({ tipo: 'erro', texto: 'Não foi possível salvar. Confira os campos e a conexão.' });
-    } finally {
+      setErro('Não foi possível salvar. Confira os campos e a conexão.');
       setSalvando(false);
     }
   }
@@ -98,9 +98,9 @@ function FormStatus({ denuncia }) {
       {final && obsCurta && (
         <p className="dica-campo">Mínimo de {LIMITES.observacaoMin} caracteres.</p>
       )}
-      {mensagem && (
-        <p className={mensagem.tipo} role={mensagem.tipo === 'erro' ? 'alert' : 'status'}>
-          {mensagem.texto}
+      {erro && (
+        <p className="erro" role="alert">
+          {erro}
         </p>
       )}
       <button type="submit" className="botao botao-primario" disabled={invalido || salvando}>
@@ -178,6 +178,7 @@ export default function DetalheDenuncia() {
   const { denuncias, carregando } = useOutletContext();
   const denuncia = denuncias.find((d) => d.protocolo === protocolo);
   const [mensagens, setMensagens] = useState([]);
+  const [confirmacao, setConfirmacao] = useState('');
   const id = denuncia?.id;
 
   useEffect(() => {
@@ -279,7 +280,14 @@ export default function DetalheDenuncia() {
         </div>
 
         <div className="detalhe-coluna">
-          <FormStatus key={`${denuncia.status}-${denuncia.historico.length}`} denuncia={denuncia} />
+          <p className="sucesso confirmacao" role="status">
+            {confirmacao}
+          </p>
+          <FormStatus
+            key={`${denuncia.status}-${denuncia.historico.length}`}
+            denuncia={denuncia}
+            aoSalvar={setConfirmacao}
+          />
           {!encerrada || denuncia.prorrogado ? <FormProrrogacao denuncia={denuncia} /> : null}
         </div>
       </div>

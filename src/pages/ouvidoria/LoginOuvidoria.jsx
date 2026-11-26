@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { sendPasswordResetEmail, signInWithEmailAndPassword, signOut } from 'firebase/auth';
-import { IconeCadeado } from '../../components/Icones';
+import { IconeCadeado, IconeOlho } from '../../components/Icones';
 import Marca from '../../components/Marca';
 import { usandoEmuladores } from '../../firebase';
 import { auth, persistenciaPronta } from '../../firebaseAuth';
@@ -21,6 +21,7 @@ export default function LoginOuvidoria() {
   const { carregando, usuario, ouvidor, erro: erroConexao } = useOuvidor();
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
+  const [mostrarSenha, setMostrarSenha] = useState(false);
   const [entrando, setEntrando] = useState(false);
   const [erro, setErro] = useState('');
   const [info, setInfo] = useState('');
@@ -99,13 +100,22 @@ export default function LoginOuvidoria() {
             <label className="campo">
               Senha
               <input
-                type="password"
+                type={mostrarSenha ? 'text' : 'password'}
                 value={senha}
                 onChange={(e) => setSenha(e.target.value)}
                 autoComplete="current-password"
                 required
               />
             </label>
+            <button
+              type="button"
+              className="link link-icone"
+              onClick={() => setMostrarSenha(!mostrarSenha)}
+              aria-pressed={mostrarSenha}
+            >
+              <IconeOlho aberto={mostrarSenha} width={16} height={16} />{' '}
+              {mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
+            </button>
             {erro && (
               <p className="erro" role="alert">
                 {erro}

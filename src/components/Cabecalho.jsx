@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { INSTITUICAO } from '../config';
 import Marca from './Marca';
@@ -8,6 +8,7 @@ export default function Cabecalho() {
   const denunciando = pathname.startsWith('/denuncia');
   const [rolou, setRolou] = useState(false);
   const [menuAberto, setMenuAberto] = useState(false);
+  const cabecalho = useRef(null);
 
   // Sombra discreta quando a página rola por baixo do cabeçalho fixo
   useEffect(() => {
@@ -17,8 +18,23 @@ export default function Cabecalho() {
     return () => window.removeEventListener('scroll', aoRolar);
   }, []);
 
+  // Menu do celular fecha com Esc ou com um toque fora dele
+  useEffect(() => {
+    if (!menuAberto) return undefined;
+    const aoTeclar = (evento) => evento.key === 'Escape' && setMenuAberto(false);
+    const aoTocar = (evento) => {
+      if (!cabecalho.current?.contains(evento.target)) setMenuAberto(false);
+    };
+    window.addEventListener('keydown', aoTeclar);
+    window.addEventListener('pointerdown', aoTocar);
+    return () => {
+      window.removeEventListener('keydown', aoTeclar);
+      window.removeEventListener('pointerdown', aoTocar);
+    };
+  }, [menuAberto]);
+
   return (
-    <header className={rolou ? 'cabecalho rolou' : 'cabecalho'}>
+    <header ref={cabecalho} className={rolou ? 'cabecalho rolou' : 'cabecalho'}>
       <div className="cabecalho-interno">
         <Marca subtitulo={INSTITUICAO} />
         <button

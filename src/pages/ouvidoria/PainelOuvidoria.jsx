@@ -1,7 +1,6 @@
 // Tela 5: organizar a fila por urgência e prazo, para nenhuma denúncia
 // ficar sem resposta.
-import { useState } from 'react';
-import { Link, useOutletContext } from 'react-router-dom';
+import { Link, useNavigate, useOutletContext } from 'react-router-dom';
 import StatusBadge from '../../components/StatusBadge';
 import { STATUS_FINAIS } from '../../constantes';
 import { useTitulo } from '../../hooks/useTitulo';
@@ -68,9 +67,14 @@ function Prazo({ denuncia }) {
 
 export default function PainelOuvidoria() {
   useTitulo('Ouvidoria');
-  const { denuncias, carregando } = useOutletContext();
-  const [filtro, setFiltro] = useState('abertas');
-  const [busca, setBusca] = useState('');
+  const { denuncias, carregando, filtro, setFiltro, busca, setBusca } = useOutletContext();
+  const navigate = useNavigate();
+
+  // A linha inteira abre a denúncia, sem atrapalhar o link nem a seleção de texto
+  function abrirLinha(evento, protocolo) {
+    if (evento.target.closest('a, button') || window.getSelection()?.toString()) return;
+    navigate(`/ouvidoria/denuncias/${protocolo}`);
+  }
 
   const abertas = denuncias.filter(aberta);
   const contagem = {
@@ -169,7 +173,11 @@ export default function PainelOuvidoria() {
                 </tr>
               )}
               {visiveis.map((d) => (
-                <tr key={d.id} className={d.riscoImediato && aberta(d) ? 'linha-urgente' : undefined}>
+                <tr
+                  key={d.id}
+                  className={d.riscoImediato && aberta(d) ? 'linha-clicavel linha-urgente' : 'linha-clicavel'}
+                  onClick={(e) => abrirLinha(e, d.protocolo)}
+                >
                   <td className="codigo-mono">
                     {d.protocolo}
                     {d.riscoImediato && aberta(d) && <span className="tag-urgente">Urgente</span>}

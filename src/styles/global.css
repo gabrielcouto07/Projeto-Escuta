@@ -449,6 +449,18 @@ code {
   display: inline-flex;
 }
 
+.marca-icone svg {
+  transition: transform 0.2s ease;
+}
+
+.marca:hover .marca-icone svg {
+  transform: scale(1.12);
+}
+
+.marca:active {
+  opacity: 0.75;
+}
+
 .marca-nome {
   font-family: var(--fonte-titulo);
   font-weight: 650;
@@ -2439,6 +2451,18 @@ code {
   transform: translateX(-50%);
 }
 
+/* Nas últimas colunas a dica abre para a esquerda e não vaza da tela */
+.grafico-coluna:nth-last-child(-n + 2) .grafico-dica {
+  left: auto;
+  right: 0;
+  transform: translateY(4px);
+}
+
+.grafico-coluna:nth-last-child(-n + 2) .grafico-barra:hover .grafico-dica,
+.grafico-coluna:nth-last-child(-n + 2) .grafico-barra:focus-visible .grafico-dica {
+  transform: none;
+}
+
 .grafico-mes {
   position: absolute;
   top: calc(100% + 6px);
@@ -3047,6 +3071,7 @@ code {
 }
 
 .tabela-rolagem {
+  position: relative;
   overflow-x: auto;
   border: 1px solid var(--linha);
   border-radius: var(--raio);
@@ -3085,6 +3110,18 @@ code {
 
 .tabela tbody tr:hover {
   background: var(--papel);
+}
+
+.linha-clicavel {
+  cursor: pointer;
+}
+
+.confirmacao {
+  margin: 0 0 0.75rem;
+}
+
+.confirmacao:empty {
+  display: none;
 }
 
 .tabela-vazia {

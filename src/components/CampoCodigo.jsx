@@ -17,8 +17,11 @@ export default function CampoCodigo({ valor, aoMudar, oculto, invalido, idDescri
     const campo = campos.current[indice];
     if (!campo) return;
     campo.focus();
-    const pos = fim ? campo.value.length : 0;
-    requestAnimationFrame(() => campo.setSelectionRange(pos, pos));
+    // A posição é lida na hora: quem digita rápido já pôs uma letra no bloco
+    requestAnimationFrame(() => {
+      const pos = fim ? campo.value.length : 0;
+      campo.setSelectionRange(pos, pos);
+    });
   }
 
   function digitar(indice, texto) {
